@@ -29,6 +29,7 @@ api_key.txt
 .vscode/
 .DS_Store
 Thumbs.db
+~$*
 
 # ===== 非论文构建所需的本地资料 =====
 hithesis-master/

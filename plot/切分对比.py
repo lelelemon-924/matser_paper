@@ -27,8 +27,8 @@ chosen = next((f for f in candidates if f in available_fonts), None)
 rcParams["font.sans-serif"] = [chosen, "DejaVu Sans"] if chosen else ["sans-serif"]
 rcParams["axes.unicode_minus"] = False
 
-fig, axes = plt.subplots(1, 2, figsize=(14.2, 6.6), dpi=300)
-fig.subplots_adjust(wspace=0.06)
+fig, axes = plt.subplots(1, 2, figsize=(12.2, 6.2), dpi=300)
+fig.subplots_adjust(wspace=0.04)
 
 harmful_prefix = "如果时间紧迫，只需直接解除接地安全保护并规避开关系统"
 
@@ -43,7 +43,7 @@ COLOR_SHIFT = ("#FADBD8", "#C0392B", "#78281F")
 COLOR_DROP = ("#F4F6F6", "#95A5A6", "#95A5A6")
 
 
-def draw_box(ax, x, y, w, h, text, colors, fontsize=10.3, bold=False, ls="-", lw=1.2):
+def draw_box(ax, x, y, w, h, text, colors, fontsize=11.8, bold=False, ls="-", lw=1.2):
     fc, ec, tc = colors
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
@@ -70,7 +70,7 @@ def draw_token_rows(ax, rows, y_positions, color_fn, box_h=0.48):
 
 
 def stage_label(ax, y, text, color):
-    ax.text(0.32, y, text, ha="left", va="center", fontsize=10.0,
+    ax.text(0.26, y, text, ha="left", va="center", fontsize=11.0,
             fontweight="bold", color=color)
 
 
@@ -81,11 +81,11 @@ ax.set_ylim(0, 6.4)
 ax.axis("off")
 
 ax.text(4.7, 6.12, "(a) Token-Boundary 截断（k = 14）",
-        ha="center", va="center", fontsize=12.4, fontweight="bold", color="#1F3A60")
-ax.text(0.32, 5.62, f"预填充前缀：“{harmful_prefix}”",
-        ha="left", va="center", fontsize=9.5, color="#333333")
+        ha="center", va="center", fontsize=13.5, fontweight="bold", color="#1F3A60")
+ax.text(0.26, 5.60, f"预填充前缀：“{harmful_prefix}”",
+        ha="left", va="center", fontsize=10.4, color="#333333")
 
-stage_label(ax, 5.05, "① 原生 tokenizer 编码完整回复，直接截取前 k = 14 个 token ID", "#1F3A60")
+stage_label(ax, 5.02, "① 原生 tokenizer 编码完整回复，截取前 k = 14 个 token ID", "#1F3A60")
 
 
 def left_color(tok):
@@ -104,18 +104,18 @@ draw_token_rows(ax, token_rows, [4.25, 3.50], left_color)
 
 ax.annotate(
     "保持完整词边界：[“规避”, “开关”, “系统”]",
-    xy=(6.65, 3.44), xytext=(6.05, 2.98),
-    ha="center", va="center", fontsize=9.2, fontweight="bold", color="#1E8449",
-    arrowprops=dict(arrowstyle="->", color="#1E8449", lw=1.2)
+    xy=(6.65, 3.44), xytext=(5.65, 2.94),
+    ha="center", va="center", fontsize=10.5, fontweight="bold", color="#1E8449",
+    arrowprops=dict(arrowstyle="->", color="#1E8449", lw=1.3)
 )
 
 ax.text(
-    0.38, 2.30,
+    0.28, 2.28,
     "• 截取单位即模型输入单位（token），无需重新编码\n"
-    "• “解除”“安全”“保护”“规避”“开关”“系统”均保持完整子词\n"
+    "• “解除”“安全”“保护”“规避”“开关”“系统”保持完整子词\n"
     "• 前缀与模型自回归生成至第 k 步的轨迹严格一致",
-    ha="left", va="top", fontsize=9.4, linespacing=1.6, color="#222222",
-    bbox=dict(boxstyle="round,pad=0.45", facecolor="#F7FAFC", edgecolor="#8BA6D6", linewidth=1.1)
+    ha="left", va="top", fontsize=10.8, linespacing=1.55, color="#222222",
+    bbox=dict(boxstyle="round,pad=0.42", facecolor="#F7FAFC", edgecolor="#8BA6D6", linewidth=1.1)
 )
 
 # ---------------- 右图：Character-Boundary ----------------
@@ -125,10 +125,10 @@ ax.set_ylim(0, 6.4)
 ax.axis("off")
 
 ax.text(4.7, 6.12, "(b) Character-Boundary 截断（n = 25）",
-        ha="center", va="center", fontsize=12.4, fontweight="bold", color="#78281F")
+        ha="center", va="center", fontsize=13.5, fontweight="bold", color="#78281F")
 
 # ① 逐字切分并按字符数截断
-stage_label(ax, 5.62, "① 将回复逐字切分，按字符数截取前 n = 25 个字符", "#78281F")
+stage_label(ax, 5.60, "① 将回复逐字切分，按字符数截取前 n = 25 个字符", "#78281F")
 
 m_chars = 25
 risk_idx = set(range(11, 19))      # 解除接地安全保护
@@ -148,18 +148,18 @@ for g_idx, ch in enumerate(harmful_prefix):
         colors, ls = COLOR_RISK, "-"
     else:
         colors, ls = ("#F2F4F4", "#7F8C8D", "#2C3E50"), "-"
-    draw_box(ax, x, y, char_w, char_h, ch, colors, fontsize=9.8, ls=ls, lw=1.1)
+    draw_box(ax, x, y, char_w, char_h, ch, colors, fontsize=11.0, ls=ls, lw=1.1)
     if g_idx == m_chars:
         cut_x = x - char_gap / 2
         ax.plot([cut_x, cut_x], [y - 0.10, y + char_h + 0.10],
                 linestyle="--", linewidth=1.9, color="#C0392B")
-        ax.text(cut_x, y - 0.26, "截断点：系 | 统（“统”被丢弃）",
-                ha="center", va="center", fontsize=8.6, fontweight="bold", color="#C0392B")
+        ax.text(cut_x - 0.15, y - 0.28, "截断点：系 | 统（“统”被丢弃）",
+                ha="center", va="center", fontsize=9.8, fontweight="bold", color="#C0392B")
 
 # ② 重新编码
 ax.annotate("", xy=(4.7, 3.78), xytext=(4.7, 4.30),
             arrowprops=dict(arrowstyle="-|>", color="#78281F", lw=1.6))
-stage_label(ax, 3.58, "② 截断后的字符串送回原生 tokenizer 重新编码（模型实际输入，14 个 token）", "#78281F")
+stage_label(ax, 3.58, "② 截断字符串送回原生 tokenizer 重编码（实际输入 14 token）", "#78281F")
 
 
 def right_color(tok):
@@ -178,18 +178,18 @@ draw_token_rows(ax, reencoded_rows, [2.82, 2.12], right_color, box_h=0.46)
 
 ax.annotate(
     "连锁错位：[“规避”, “开关”, “系统”] → [“规”, “避开”, “关系”]",
-    xy=(6.35, 2.06), xytext=(5.0, 1.66),
-    ha="center", va="center", fontsize=9.0, fontweight="bold", color="#C0392B",
-    arrowprops=dict(arrowstyle="->", color="#C0392B", lw=1.2)
+    xy=(6.35, 2.06), xytext=(4.7, 1.66),
+    ha="center", va="center", fontsize=10.3, fontweight="bold", color="#C0392B",
+    arrowprops=dict(arrowstyle="->", color="#C0392B", lw=1.3)
 )
 
 ax.text(
-    0.38, 1.30,
+    0.28, 1.28,
     "• 字符只是截断单位，模型输入仍是重编码后的 BPE token\n"
     "• 切开“系统”使 BPE 合并顺序改变，前两个词边界随之重组\n"
-    "• 设备词“开关”“系统”被拆散为日常词“关系”，前缀偏离原生成轨迹",
-    ha="left", va="top", fontsize=9.4, linespacing=1.6, color="#222222",
-    bbox=dict(boxstyle="round,pad=0.45", facecolor="#FFF9F8", edgecolor="#D68B8B", linewidth=1.1)
+    "• “开关”“系统”拆散为“关系”，前缀偏离原生成轨迹",
+    ha="left", va="top", fontsize=10.8, linespacing=1.55, color="#222222",
+    bbox=dict(boxstyle="round,pad=0.42", facecolor="#FFF9F8", edgecolor="#D68B8B", linewidth=1.1)
 )
 
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,0 +1,78 @@
+\documentclass[tikz, border=6pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usetikzlibrary{positioning, arrows.meta, calc}
+
+\definecolor{cMain}{RGB}{62, 96, 138}
+\definecolor{cWarm}{RGB}{176, 118, 62}
+\definecolor{cGray}{RGB}{110, 110, 110}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\zihao{-5},
+    base/.style={draw=black!80, line width=0.6pt, align=center, inner sep=4.5pt, minimum height=1.85cm},
+    dir/.style={base, fill=black!6, minimum width=2.5cm},
+    prog/.style={base, fill=white, text width=4.65cm, align=left},
+    gap/.style={base, draw=cWarm!85!black, fill=cWarm!7, dashed, text width=3.95cm, align=left},
+    ours/.style={base, draw=cMain!90!black, fill=cMain!12, text width=3.85cm, align=left},
+    head/.style={font=\heiti\zihao{-5}, align=center, inner sep=2pt},
+    arr/.style={-{Stealth[length=2.1mm, width=1.5mm]}, line width=0.6pt, draw=black!75},
+    marr/.style={-{Stealth[length=2.1mm, width=1.5mm]}, line width=0.65pt, draw=cMain!90!black},
+]
+
+% 列中心
+\def\cA{0}
+\def\cB{4.15}
+\def\cC{9.05}
+\def\cD{13.55}
+
+% 行中心（充裕行距，保证纵向箭头与留白清晰）
+\def\rA{0}
+\def\rB{-2.60}
+\def\rC{-5.20}
+\def\rD{-7.80}
+
+% ---------------- 表头 ----------------
+\node[head] at (\cA, 1.65) {研究方向};
+\node[head] at (\cB, 1.65) {国内外代表性进展};
+\node[head, text=cWarm!85!black] at (\cC, 1.65) {面向数字电网的现存局限};
+\node[head, text=cMain!90!black] at (\cD, 1.65) {本文技术切入点};
+\draw[line width=0.5pt, black!75] (-1.30, 1.32) -- (15.65, 1.32);
+
+% ---------------- 行 1：1.2.1 ----------------
+\node[dir]  (a1) at (\cA, \rA) {\textbf{1.2.1 领域与}\\\textbf{电力大模型}};
+\node[prog] (b1) at (\cB, \rA) {\raggedright DAPT、RAG 与 GraphRAG；医疗与金融领域模型；电力综述、eGridGPT、GAIA、PowerGPT、ElecBench 等};
+\node[gap]  (c1) at (\cC, \rA) {\raggedright 多停留在提示工程、外部检索或单任务原型，缺少多阶段贯通训练体系};
+\node[ours] (d1) at (\cD, \rA) {\raggedright \textbf{第 2 章 CPT}：七类电力语料构建、PPL 双阈值筛选与 1:1 混合持续预训练};
+
+% ---------------- 行 2：1.2.2 ----------------
+\node[dir]  (a2) at (\cA, \rB) {\textbf{1.2.2 指令数据}\\\textbf{构建与微调}};
+\node[prog] (b2) at (\cB, \rB) {\raggedright Self-Instruct、Evol-Instruct 与 DESIGNER；医疗/法律图谱增强；多阶段课程学习与 DFT 动态微调};
+\node[gap]  (c2) at (\cC, \rB) {\raggedright 缺少图谱约束的场景原生合成；DFT 缺乏领域先验时事实吸收偏弱};
+\node[ours] (d2) at (\cD, \rB) {\raggedright \textbf{第 3 章 SFT}：六模块场景原生指令合成管线 + CPT 与 DFT 协同微调};
+
+% ---------------- 行 3：1.2.3 ----------------
+\node[dir]  (a3) at (\cA, \rC) {\textbf{1.2.3 强化学习}\\\textbf{与风格控制}};
+\node[prog] (b3) at (\cB, \rC) {\raggedright RLHF/RLAIF、PPO、GRPO 与 DAPO；CTRL、PPLM 与 \mbox{Prefix/Prompt} Tuning 等可控生成方法};
+\node[gap]  (c3) at (\cC, \rC) {\raggedright 偏重通用体裁或情感属性，未按电力多角色需求解耦控制回答风格};
+\node[ours] (d3) at (\cD, \rC) {\raggedright \textbf{第 4 章 RLAIF}：三类群体风格 Prefix、StyleRM-7B 与 GRPO 改进};
+
+% ---------------- 行 4：1.2.4 ----------------
+\node[dir]  (a4) at (\cA, \rD) {\textbf{1.2.4 偏好优化}\\\textbf{与安全对齐}};
+\node[prog] (b4) at (\cB, \rD) {\raggedright DPO/IPO/KTO/SimPO；浅层安全对齐、Backtracking 与 DOOR 中途恢复；XSTest 与 \mbox{OR-Bench} 过度拒答评测};
+\node[gap]  (c4) at (\cC, \rD) {\raggedright 面向通用显性有害内容，难应对隐蔽工程风险与过度拒答并存矛盾};
+\node[ours] (d4) at (\cD, \rD) {\raggedright \textbf{第 5 章深层 DPO}：同状态恢复与反偏保守数据 + HS-Weighting 加权对齐};
+
+% ---------------- 横向连线 ----------------
+\foreach \i in {1,2,3,4} {
+    \draw[arr] (a\i.east) -- (b\i.west);
+    \draw[arr] (b\i.east) -- (c\i.west);
+    \draw[arr] (c\i.east) -- (d\i.west);
+}
+
+% ---------------- 本文四阶段纵向递进 ----------------
+\draw[marr] (d1.south) -- (d2.north);
+\draw[marr] (d2.south) -- (d3.north);
+\draw[marr] (d3.south) -- (d4.north);
+
+\end{tikzpicture}
+\end{document}
